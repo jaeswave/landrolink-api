@@ -11,7 +11,7 @@ async function initDb() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY,
-      role TEXT NOT NULL CHECK(role IN ('customer','provider')),
+      role TEXT NOT NULL CHECK(role IN ('customer','provider','admin')),
       name TEXT NOT NULL,
       email TEXT UNIQUE NOT NULL,
       phone TEXT,
@@ -146,6 +146,19 @@ async function initDb() {
           demoPassword,
         ],
       );
+
+      await pool.query(
+        `INSERT INTO users (id, role, name, email, phone, password) VALUES ($1,$2,$3,$4,$5,$6)`,
+        [
+          uuid(),
+          "admin",
+          "Platform Admin",
+          "admin@laundrolink.demo",
+          "08000000000",
+          demoPassword,
+        ],
+      );
+
       await pool.query(
         `INSERT INTO provider_profiles
          (id, user_id, business_name, description, address, city, offers_pickup, offers_dropoff, price_wash_fold, price_dry_clean, price_ironing, turnaround_hours, rating, rating_count)
